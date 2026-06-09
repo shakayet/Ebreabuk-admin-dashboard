@@ -203,30 +203,6 @@ export function useTranscription({
     };
   }, [consultationId, enabled, upsertCaptionLine]);
 
-  // Listen for local (optimistic) updates from the RTC stream-message relay
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const handleOptimisticTranscription = (e: any) => {
-      const { text, isFinal, timestamp, speakerUid } = e.detail;
-      if (!text?.trim()) return;
-
-      const isClient = Number(speakerUid) !== consultantUid;
-      const speaker = isClient ? 'Client' : 'You';
-
-      if (isClient && !isFinal) {
-        setClientInterim(text);
-      } else {
-        if (isClient) setClientInterim('');
-        upsertCaptionLine({ speaker, text, isFinal, timestamp, speakerUid: Number(speakerUid), source: 'stt' });
-      }
-    };
-
-    window.addEventListener('agora-realtime-transcription', handleOptimisticTranscription);
-    return () => {
-      window.removeEventListener('agora-realtime-transcription', handleOptimisticTranscription);
-    };
-  }, [upsertCaptionLine]);
 
   // ── Fetch transcript history on mount ──────────────────────────────
   useEffect(() => {

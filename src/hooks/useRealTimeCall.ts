@@ -269,6 +269,7 @@ export function useRealTimeCall({ appId, channel, token, uid = null, consultatio
 
           if (consultationId && result?.text) {
             // Forward to backend → persists + fans out via Socket.IO transcript:new
+            // The socket event is the single source of truth for the UI — no optimistic dispatch needed.
             api.post(`/transcription/${consultationId}/ingest`, {
               uid: result.uid,
               text: result.text,
@@ -277,18 +278,6 @@ export function useRealTimeCall({ appId, channel, token, uid = null, consultatio
             }).catch((err: any) => {
               console.error('Failed to relay transcript chunk:', err);
             });
-
-            // Optimistic local update — shows before the socket round-trip returns
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('agora-realtime-transcription', {
-                detail: {
-                  speakerUid: result.uid,
-                  text: result.text,
-                  isFinal: result.isFinal,
-                  timestamp: result.startMs,
-                },
-              }));
-            }
           }
       });
 
