@@ -145,6 +145,7 @@ export function useRealTimeCall({ appId, channel, token, uid = null, consultatio
           .then(stream => {
             console.log("✅ CAMERA/MIC WORKING");
             console.log(stream);
+            stream.getTracks().forEach(track => track.stop());
           })
           .catch(err => {
             console.log("❌ ERROR OCCURRED:", err.name, err.message);
@@ -290,6 +291,7 @@ export function useRealTimeCall({ appId, channel, token, uid = null, consultatio
           });
 
           console.log("✅ STREAM GOT:", stream);
+          stream.getTracks().forEach(track => track.stop());
         } catch (err: any) {
           console.log("❌ CAMERA ERROR:", err?.name, err?.message);
         }

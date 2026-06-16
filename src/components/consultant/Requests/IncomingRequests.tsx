@@ -131,8 +131,7 @@ export default function IncomingRequests() {
         
         const mappedData = allData
           .filter((item: any) => 
-            currentTabTypes.includes(item.bookingType?.toLowerCase()) &&
-            item.status?.toLowerCase() !== "rejected"
+            currentTabTypes.includes(item.bookingType?.toLowerCase())
           )
           .map((item: any) => {
             let timeDisplay = "Instant";
@@ -216,8 +215,6 @@ export default function IncomingRequests() {
 
   const handleReject = async (id: string) => {
     await handleStatusUpdate(id, "rejected", "reject");
-    // Remove from local list after successful rejection so it disappears from incoming
-    setRequests(prev => prev.filter(r => r.id !== id));
   };
 
   const instantCount = counts.Instant;
@@ -347,11 +344,14 @@ export default function IncomingRequests() {
                   </div>
                 </div>
 
-                {/* Right side actions */}
                 <div className="flex flex-row md:flex-col gap-3 shrink-0 self-start md:self-center w-full md:w-auto">
                   {req.status?.toLowerCase() === "completed" ? (
                     <span className="text-emerald-600 text-[13px] font-bold uppercase tracking-wider bg-emerald-50 border border-emerald-200 px-6 py-2.5 rounded-xl text-center shadow-sm flex items-center justify-center gap-1.5 animate-in zoom-in duration-300">
                       <Check className="w-4 h-4" /> Completed
+                    </span>
+                  ) : req.status?.toLowerCase() === "rejected" ? (
+                    <span className="text-red-600 text-[13px] font-bold uppercase tracking-wider bg-red-50 border border-red-200 px-6 py-2.5 rounded-xl text-center shadow-sm flex items-center justify-center gap-1.5 animate-in zoom-in duration-300">
+                      <X className="w-4 h-4" /> Rejected
                     </span>
                   ) : req.status === "accepted" || req.status === "confirmed" ? (
                       <AcceptedActionState req={req} />
