@@ -1,18 +1,93 @@
 "use client";
 
-import React from 'react';
-import { Calendar as CalendarIcon, Clock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Calendar as CalendarIcon, Clock, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { TimeSlot } from './AvailabilityManagement';
+import api from '@/lib/axios';
+import { useAuth } from '@/context/AuthContext';
+import { cn } from '@/lib/utils';
+import { Switch } from '@/components/ui/switch';
+import { toast } from 'sonner';
 
-interface CustomAvailabilityProps {
-  availabilityData: Record<string, TimeSlot[]>;
-}
+export default function CustomAvailability() {
+  const [availabilityData, setAvailabilityData] = useState<Record<string, any[]>>({});
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [isOnline, setIsOnline] = useState(user?.activeStatus ?? true);
 
-export default function CustomAvailability({ availabilityData }: CustomAvailabilityProps) {
+  useEffect(() => {
+    if (user && user.activeStatus !== undefined) {
+      setIsOnline(user.activeStatus);
+    }
+  }, [user]);
+
+  const handleToggleStatus = async (newStatus: boolean) => {
+    try {
+      setIsOnline(newStatus);
+      const response = await api.patch('/user/toggle-status', {
+        activeStatus: newStatus
+      });
+      if (response.data.success) {
+        toast.success(response.data.message || `Status successfully updated to ${newStatus ? 'online' : 'offline'}`);
+      } else {
+        setIsOnline(!newStatus);
+        toast.error("Failed to update status");
+      }
+    } catch (error: any) {
+      console.error("Error toggling status:", error);
+      setIsOnline(!newStatus);
+      toast.error(error.response?.data?.message || "Failed to update status");
+    }
+  };
+
+  useEffect(() => {
+    const fetchSlots = async () => {
+      const consultantId = user?._id || user?.id;
+      if (!consultantId) return;
+
+      try {
+        setLoading(true);
+        const response = await api.get(`/consultation/my-availability`);
+        if (response.data.success && response.data.data?.slots) {
+          const fetchedData: Record<string, any[]> = {};
+          response.data.data.slots.forEach((slot: any) => {
+            const d = new Date(slot.date);
+            const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            if (!fetchedData[dateKey]) {
+              fetchedData[dateKey] = [];
+            }
+            fetchedData[dateKey].push({
+              start: slot.startTime,
+              end: slot.endTime,
+              isBooked: slot.isBooked,
+              status: slot.status
+            });
+          });
+          setAvailabilityData(fetchedData);
+        }
+      } catch (error) {
+        console.error("Error fetching custom availability:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSlots();
+  }, [user?._id, user?.id]);
+
   // Extract and sort dates
   const dates = Object.keys(availabilityData)
     .filter(key => availabilityData[key].length > 0)
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-4" />
+        <p className="text-slate-500 text-sm">Loading availability...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="animate-in fade-in duration-300">
@@ -29,10 +104,23 @@ export default function CustomAvailability({ availabilityData }: CustomAvailabil
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-          <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-             <CalendarIcon className="w-5 h-5 text-blue-500" />
-             Read-Only View over customized dates
-          </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+               <CalendarIcon className="w-5 h-5 text-blue-500" />
+               Read-Only View over customized dates
+            </h3>
+            
+            <div className="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">
+              <span className={`text-sm font-bold ${isOnline ? 'text-emerald-600' : 'text-slate-500'}`}>
+                {isOnline ? 'Online' : 'Offline'}
+              </span>
+              <Switch 
+                checked={isOnline} 
+                onCheckedChange={handleToggleStatus} 
+                className="data-[state=checked]:bg-emerald-500"
+              />
+            </div>
+          </div>
 
           <div className="space-y-4">
             {dates.map((dateStr) => {
@@ -40,8 +128,8 @@ export default function CustomAvailability({ availabilityData }: CustomAvailabil
               const slots = availabilityData[dateStr];
               
               return (
-                <div key={dateStr} className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 bg-[#FAFAFA] border border-slate-100 rounded-xl p-5">
-                  <div className="w-48 shrink-0 flex flex-col">
+                <div key={dateStr} className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8 bg-[#FAFAFA] border border-slate-100 rounded-xl p-5">
+                  <div className="w-48 shrink-0 flex flex-col pt-1">
                     <span className="font-bold text-slate-800">
                       {d.toLocaleDateString('en-US', { weekday: 'long' })}
                     </span>
@@ -51,12 +139,35 @@ export default function CustomAvailability({ availabilityData }: CustomAvailabil
                   </div>
 
                   <div className="flex-1 flex flex-wrap gap-3">
-                    {slots.map((slot, i) => (
-                      <div key={i} className="flex items-center gap-1.5 text-slate-700 font-semibold bg-white px-3 py-1.5 rounded-lg shadow-sm border border-slate-200">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        {slot.start} - {slot.end}
-                      </div>
-                    ))}
+                    {slots.map((slot, i) => {
+                      const isUnavailable = slot.isBooked || slot.status?.toLowerCase() === 'booked' || slot.status?.toLowerCase() === 'unavailable';
+                      return (
+                        <div key={i} className={cn(
+                          "flex flex-col gap-1 px-3 py-2 rounded-xl shadow-sm border transition-all",
+                          isUnavailable 
+                            ? "bg-slate-50/50 border-slate-200" 
+                            : "bg-white border-emerald-200 hover:border-emerald-300 hover:shadow-md"
+                        )}>
+                          <div className={cn(
+                            "flex items-center gap-1.5 font-bold text-[14px]",
+                            isUnavailable ? "text-slate-400 line-through decoration-slate-300" : "text-slate-700"
+                          )}>
+                            <Clock className={cn("w-3.5 h-3.5", isUnavailable ? "text-slate-400" : "text-emerald-500")} />
+                            {slot.start} - {slot.end}
+                          </div>
+                          <div className={cn(
+                            "flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider",
+                            isUnavailable ? "text-rose-500" : "text-emerald-600"
+                          )}>
+                            {isUnavailable ? (
+                              <><XCircle className="w-3 h-3" /> Unavailable</>
+                            ) : (
+                              <><CheckCircle2 className="w-3 h-3" /> Available</>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );

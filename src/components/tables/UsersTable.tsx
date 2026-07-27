@@ -4,17 +4,10 @@ import React, { useState, useMemo } from "react";
 import { Search, Eye, Trash2, Plus, AlertCircle, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogDescription,
-  DialogFooter
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import api from "@/lib/axios";
 import { toast } from "sonner";
+import { getImageUrl } from "@/lib/utils";
 
 interface User {
   _id: string;
@@ -37,11 +30,11 @@ interface PaginationData {
   totalPage: number;
 }
 
-export default function UsersTable() {
+export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
+
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"All Users" | "Customers" | "Consultants">("All Users");
   
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationData | null>(null);
@@ -49,6 +42,11 @@ export default function UsersTable() {
 
   // Modals state
   const [isAddOpen, setIsAddOpen] = useState(false);
+  
+  // Selection state
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false);
   
   // Selected user for row actions
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -86,12 +84,8 @@ export default function UsersTable() {
       if (searchQuery) {
         params.searchTerm = searchQuery;
       }
-
-      if (activeTab === "Customers") {
-        params.role = "USER";
-      } else if (activeTab === "Consultants") {
-        params.role = "CONSULTANT";
-      }
+      
+      params.role = role;
 
       const response = await api.get("/user", { params });
       if (response.data.success) {
@@ -107,7 +101,7 @@ export default function UsersTable() {
 
   React.useEffect(() => {
     fetchUsers();
-  }, [currentPage, activeTab, searchQuery]);
+  }, [currentPage, searchQuery]);
 
   // Change page handler
   const handlePageChange = (page: number) => {
@@ -119,7 +113,7 @@ export default function UsersTable() {
   // Reset pagination when filters change
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [activeTab, searchQuery]);
+  }, [searchQuery]);
 
   // Handlers for actions
   const handleSignup = async (e: React.FormEvent) => {
@@ -135,9 +129,9 @@ export default function UsersTable() {
       });
 
       if (response.data.success) {
-        toast.success("Signup successful! Please verify your email.");
+        toast.success("Consultant created");
         setIsAddOpen(false);
-        setIsOtpOpen(true);
+        fetchUsers();
       }
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Failed to sign up consultant");
@@ -203,6 +197,38 @@ export default function UsersTable() {
     }
   };
 
+  const handleBulkDeleteConfirm = async () => {
+    if (selectedIds.length > 0) {
+      try {
+        setIsBulkDeleting(true);
+        // Assuming no dedicated bulk delete endpoint exists, we run requests in parallel.
+        await Promise.all(selectedIds.map(id => api.delete(`/user/${id}`)));
+        toast.success(`${selectedIds.length} users deleted successfully`);
+        fetchUsers();
+        setIsBulkDeleteOpen(false);
+        setSelectedIds([]);
+      } catch (error: any) {
+        toast.error("Failed to delete some or all selected users");
+      } finally {
+        setIsBulkDeleting(false);
+      }
+    }
+  };
+
+  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.checked) {
+      setSelectedIds(users.map((u) => u._id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelectRow = (id: string) => {
+    setSelectedIds((prev) => 
+      prev.includes(id) ? prev.filter((prevId) => prevId !== id) : [...prev, id]
+    );
+  };
+
   const getInitials = (name: string) => {
     return name
       ? name
@@ -220,23 +246,36 @@ export default function UsersTable() {
       {/* Header section */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">User Management</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{role === "USER" ? "Customers" : "Consultants"}</h1>
           <p className="text-slate-500 mt-1 font-medium text-sm">
-            Manage customers, consultants, and their statuses
+            Manage {role === "USER" ? "customers" : "consultants"} and their statuses
           </p>
         </div>
 
-        {/* Add Consultation Dialog */}
+        <div className="flex items-center gap-3">
+          {/* Bulk Delete Button */}
+          {selectedIds.length > 0 && (
+            <button 
+              onClick={() => setIsBulkDeleteOpen(true)}
+              className="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-4 py-2.5 rounded-xl text-sm font-bold transition-transform active:scale-95 flex items-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete ({selectedIds.length})
+            </button>
+          )}
+
+          {/* Add Consultant Dialog */}
+          {role === "CONSULTANT" && (
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
           <DialogTrigger asChild>
             <button className="bg-[#FE6D2C] hover:bg-[#E85D20] text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm shadow-[#FE6D2C]/20 transition-transform active:scale-95">
-              Add Consultation
+              Add Consultant
             </button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold">Add Consultation</DialogTitle>
-              <DialogDescription>Add a new consultant or customer to the system.</DialogDescription>
+              <DialogTitle className="text-xl font-bold">Add Consultant</DialogTitle>
+              <DialogDescription>Add a new consultant to the system.</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSignup} className="space-y-4 mt-2">
               <div className="space-y-1">
@@ -250,7 +289,7 @@ export default function UsersTable() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-slate-700">Full Name</label>
+                  <label className="text-sm font-semibold text-slate-700">Full Name <span className="text-red-500">*</span></label>
                   <Input 
                     placeholder="John Doe" 
                     className="bg-slate-50" 
@@ -260,7 +299,7 @@ export default function UsersTable() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-slate-700">Email Address</label>
+                  <label className="text-sm font-semibold text-slate-700">Email Address <span className="text-red-500">*</span></label>
                   <Input 
                     placeholder="john@example.com" 
                     type="email" 
@@ -271,7 +310,7 @@ export default function UsersTable() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-slate-700">Password</label>
+                  <label className="text-sm font-semibold text-slate-700">Password <span className="text-red-500">*</span></label>
                   <Input 
                     placeholder="••••••••" 
                     type="password" 
@@ -368,6 +407,8 @@ export default function UsersTable() {
             </form>
           </DialogContent>
         </Dialog>
+        )}
+        </div>
 
         {/* OTP Verification Dialog */}
         <Dialog open={isOtpOpen} onOpenChange={setIsOtpOpen}>
@@ -423,28 +464,6 @@ export default function UsersTable() {
 
       {/* Main Table Card */}
       <div className="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden flex flex-col">
-        
-        {/* Tabs inside Card */}
-        <div className="flex items-center gap-6 px-6 pt-5 border-b border-slate-100">
-          <button 
-            className={`pb-4 text-[15px] font-bold ${activeTab === "All Users" ? "text-blue-600 border-b-2 border-blue-600" : "text-slate-500 hover:text-slate-700"}`}
-            onClick={() => setActiveTab("All Users")}
-          >
-            All Users
-          </button>
-          <button 
-            className={`pb-4 text-[15px] font-bold flex items-center gap-2 ${activeTab === "Customers" ? "text-blue-600 border-b-2 border-blue-600" : "text-slate-500 hover:text-slate-700"}`}
-            onClick={() => setActiveTab("Customers")}
-          >
-            Customers
-          </button>
-          <button 
-            className={`pb-4 text-[15px] font-bold flex items-center gap-2 ${activeTab === "Consultants" ? "text-blue-600 border-b-2 border-blue-600" : "text-slate-500 hover:text-slate-700"}`}
-            onClick={() => setActiveTab("Consultants")}
-          >
-            Consultants
-          </button>
-        </div>
 
         {/* Search Bar */}
         <div className="p-4 border-b border-slate-100">
@@ -463,8 +482,15 @@ export default function UsersTable() {
           <table className="w-full text-left whitespace-nowrap">
             <thead>
               <tr className="bg-[#FAFAFA]">
+                <th className="px-6 py-4 w-10">
+                  <input 
+                    type="checkbox" 
+                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
+                    checked={users.length > 0 && selectedIds.length === users.length}
+                    onChange={handleSelectAll}
+                  />
+                </th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">USER</th>
-                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">ROLE</th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">STATUS</th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">JOIN DATE</th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">ACTIONS</th>
@@ -488,12 +514,20 @@ export default function UsersTable() {
                 </tr>
               ) : (
                 users.map((user) => (
-                  <tr key={user._id} className="hover:bg-slate-50/50 transition-colors">
+                  <tr key={user._id} className={cn("hover:bg-slate-50/50 transition-colors", selectedIds.includes(user._id) && "bg-blue-50/50")}>
+                    <td className="px-6 py-4">
+                      <input 
+                        type="checkbox" 
+                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
+                        checked={selectedIds.includes(user._id)}
+                        onChange={() => handleSelectRow(user._id)}
+                      />
+                    </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-4">
                         {user.image ? (
                           <img
-                            src={user.image}
+                            src={getImageUrl(user.image) || user.image}
                             alt={user.name}
                             className="h-9 w-9 rounded-full object-cover border border-slate-100"
                           />
@@ -507,11 +541,6 @@ export default function UsersTable() {
                           <span className="text-[13px] text-slate-400 font-medium">{user.email}</span>
                         </div>
                       </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[12px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-                        {user.role}
-                      </span>
                     </td>
                     <td className="px-6 py-4">
                       <span
@@ -619,7 +648,7 @@ export default function UsersTable() {
               <div className="flex items-center gap-4">
                 {selectedUser.image ? (
                   <img
-                    src={selectedUser.image}
+                    src={getImageUrl(selectedUser.image) || selectedUser.image}
                     alt={selectedUser.name}
                     className="h-16 w-16 rounded-full object-cover border border-slate-100"
                   />
@@ -703,6 +732,43 @@ export default function UsersTable() {
                 </>
               ) : (
                 "Delete User"
+              )}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Delete Confirmation Dialog */}
+      <Dialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+               <AlertCircle className="w-5 h-5" />
+               Confirm Bulk Deletion
+            </DialogTitle>
+            <DialogDescription className="pt-3">
+              Are you sure you want to delete <strong>{selectedIds.length}</strong> selected users? This action cannot be undone and will permanently remove them from the system.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-3 mt-4">
+            <button 
+              onClick={() => setIsBulkDeleteOpen(false)}
+              className="px-4 py-2 font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors"
+            >
+              Cancel
+            </button>
+            <button 
+              onClick={handleBulkDeleteConfirm}
+              disabled={isBulkDeleting}
+              className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-xl font-bold shadow-sm shadow-red-500/20 transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-70"
+            >
+              {isBulkDeleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                `Delete ${selectedIds.length} Users`
               )}
             </button>
           </div>

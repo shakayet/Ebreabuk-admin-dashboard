@@ -26,12 +26,13 @@ export default function AvailabilityManagement() {
       if (!userId) return;
 
       try {
-        const response = await api.get(`/consultation/available-slots/${userId}`);
-        if (response.data.success) {
+        const response = await api.get(`/consultation/my-availability`);
+        if (response.data.success && response.data.data?.slots) {
           const fetchedData: Record<string, TimeSlot[]> = {};
           
-          response.data.data.forEach((slot: any) => {
-            const dateKey = slot.date.split('T')[0];
+          response.data.data.slots.forEach((slot: any) => {
+            const d = new Date(slot.date);
+            const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             if (!fetchedData[dateKey]) {
               fetchedData[dateKey] = [];
             }
@@ -59,19 +60,23 @@ export default function AvailabilityManagement() {
     setSaving(true);
     try {
       console.log("Current availabilityData state:", availabilityData);
-      // Format data for backend
+      const today = new Date();
+      const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
       const slots: any[] = [];
       Object.entries(availabilityData).forEach(([date, daySlots]) => {
-        daySlots.forEach(slot => {
-          slots.push({
-            date: date,
-            startTime: slot.start,
-            endTime: slot.end
+        if (date >= todayString) {
+          daySlots.forEach(slot => {
+            slots.push({
+              date: date,
+              startTime: slot.start,
+              endTime: slot.end
+            });
           });
-        });
+        }
       });
 
-      console.log("Saving slots payload:", { slots });
+      console.log("Saving slots payload (filtered):", { slots });
 
       const response = await api.post('/consultation/availability', { slots });
       console.log("Save Response:", response.data);
@@ -141,9 +146,7 @@ export default function AvailabilityManagement() {
               </TabsContent>
 
               <TabsContent value="custom" className="m-0 focus-visible:outline-none focus:outline-none">
-                <CustomAvailability
-                  availabilityData={availabilityData}
-                />
+                <CustomAvailability />
               </TabsContent>
             </div>
           </Tabs>

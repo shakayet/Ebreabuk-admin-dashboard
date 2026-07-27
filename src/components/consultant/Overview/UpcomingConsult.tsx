@@ -5,10 +5,13 @@ import Link from 'next/link';
 import { Calendar, ArrowRight, Clock } from 'lucide-react';
 import api from '@/lib/axios';
 import { format } from 'date-fns';
+import { getImageUrl } from '@/lib/utils';
 
 export default function UpcomingConsult() {
-    const [upcoming, setUpcoming] = useState<any[]>([]);
+    const [allConsultations, setAllConsultations] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+    const [activeTab, setActiveTab] = useState<'upcoming' | 'completed'>('upcoming');
 
     useEffect(() => {
         const fetchUpcoming = async () => {
@@ -16,14 +19,10 @@ export default function UpcomingConsult() {
                 const response = await api.get('/consultation/my-bookings');
                 const allData = response.data?.data || response.data;
                 if (Array.isArray(allData)) {
-                    // Filter only confirmed/accepted/completed consultations
-                    const confirmed = allData.filter((b: any) => 
-                        b.status?.toLowerCase() === 'confirmed' || b.status?.toLowerCase() === 'accepted' || b.status?.toLowerCase() === 'completed'
-                    );
-                    setUpcoming(confirmed);
+                    setAllConsultations(allData);
                 }
             } catch (err) {
-                console.error("Failed to fetch upcoming consultations:", err);
+                console.error("Failed to fetch consultations:", err);
             } finally {
                 setLoading(false);
             }
@@ -36,14 +35,23 @@ export default function UpcomingConsult() {
         return () => clearInterval(interval);
     }, []);
 
+    const upcoming = allConsultations.filter((b: any) => 
+        b.status?.toLowerCase() === 'confirmed' || b.status?.toLowerCase() === 'accepted'
+    );
+    const completed = allConsultations.filter((b: any) => 
+        b.status?.toLowerCase() === 'completed'
+    );
+
+    const displayData = activeTab === 'upcoming' ? upcoming : completed;
+
     return (
         <div className="bg-white rounded-[1.25rem] border border-slate-100 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] p-6 w-full">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2.5">
                     <div className="p-2 bg-blue-50 rounded-lg">
                         <Calendar className="w-5 h-5 text-blue-600" />
                     </div>
-                    <h3 className="text-lg font-bold text-slate-800">Upcoming Consultations</h3>
+                    <h3 className="text-lg font-bold text-slate-800">Consultations</h3>
                 </div>
                 <Link
                     href="/consultant/requests"
@@ -53,31 +61,66 @@ export default function UpcomingConsult() {
                 </Link>
             </div>
 
+            <div className="flex gap-6 border-b border-slate-100 mb-6">
+                <button
+                    onClick={() => setActiveTab('upcoming')}
+                    className={`pb-3 font-semibold text-sm transition-colors relative ${
+                        activeTab === 'upcoming' 
+                            ? 'text-blue-600' 
+                            : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                >
+                    Upcoming
+                    {activeTab === 'upcoming' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full" />
+                    )}
+                </button>
+                <button
+                    onClick={() => setActiveTab('completed')}
+                    className={`pb-3 font-semibold text-sm transition-colors relative ${
+                        activeTab === 'completed' 
+                            ? 'text-blue-600' 
+                            : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                >
+                    Completed
+                    {activeTab === 'completed' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full" />
+                    )}
+                </button>
+            </div>
+
             {loading ? (
                 <div className="flex flex-col items-center justify-center py-12 gap-3">
                     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-sm text-slate-500 font-medium">Loading upcoming consultations...</p>
+                    <p className="text-sm text-slate-500 font-medium">Loading consultations...</p>
                 </div>
-            ) : upcoming.length === 0 ? (
+            ) : displayData.length === 0 ? (
                 <div className="bg-slate-50 border border-slate-100 rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-3">
                     <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
                         <Calendar className="w-6 h-6" />
                     </div>
                     <div>
-                        <h4 className="font-bold text-slate-800 text-base">No Upcoming Consultations</h4>
+                        <h4 className="font-bold text-slate-800 text-base">
+                            {activeTab === 'upcoming' ? "No Upcoming Consultations" : "No Completed Consultations"}
+                        </h4>
                         <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                            When you accept consultation requests from the Requests page, they will instantly appear here.
+                            {activeTab === 'upcoming' 
+                                ? "When you accept consultation requests from the Requests page, they will instantly appear here." 
+                                : "Your past completed consultations will appear here."}
                         </p>
                     </div>
-                    <Link href="/consultant/requests" className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition-all">
-                        Check Incoming Requests <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    {activeTab === 'upcoming' && (
+                        <Link href="/consultant/requests" className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition-all">
+                            Check Incoming Requests <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                    )}
                 </div>
             ) : (
                 <div className="space-y-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-1">
-                    {upcoming.map((item: any) => {
+                    {displayData.map((item: any) => {
                         const clientName = item.user?.name || item.name || "Client User";
-                        const clientImage = item.user?.image || item.user?.avatar || item.image || null;
+                        const clientImage = getImageUrl(item.user?.image || item.user?.avatar || item.image || null);
                         const initial = clientName.charAt(0).toUpperCase();
                         
                         let timeDisplay = "Instant Call";
@@ -91,8 +134,13 @@ export default function UpcomingConsult() {
                             <div key={item._id || item.id} className="bg-[#FAFAFA] rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-slate-100 transition-colors hover:bg-slate-50 shadow-sm">
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg shrink-0 border border-white shadow-sm overflow-hidden">
-                                        {clientImage ? (
-                                            <img src={clientImage} alt={clientName} className="w-full h-full object-cover" />
+                                        {clientImage && !imageErrors[item._id || item.id] ? (
+                                            <img 
+                                              src={clientImage} 
+                                              alt={clientName} 
+                                              className="w-full h-full object-cover" 
+                                              onError={() => setImageErrors(prev => ({ ...prev, [item._id || item.id]: true }))}
+                                            />
                                         ) : (
                                             initial
                                         )}

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import api from '@/lib/axios';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { getImageUrl } from '@/lib/utils';
 
 interface RequestData {
   id: string;
@@ -84,6 +85,7 @@ export default function IncomingRequests() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"Instant" | "Schedule" | "Callback">("Instant");
   const [counts, setCounts] = useState({ Instant: 0, Schedule: 0, Callback: 0 });
+  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   const refreshData = async (silent = false) => {
     try {
@@ -151,7 +153,7 @@ export default function IncomingRequests() {
               id: item._id,
               tabType: activeTab,
               name: item.user?.name || "Guest User",
-              image: item.user?.image || item.user?.avatar,
+              image: getImageUrl(item.user?.image || item.user?.avatar),
               requestType: (item.bookingType || "Request").charAt(0).toUpperCase() + (item.bookingType || "Request").slice(1),
               time: timeDisplay,
               scheduledAt,
@@ -316,11 +318,16 @@ export default function IncomingRequests() {
               >
                 {/* Left side details */}
                 <div className="flex gap-4">
-                  <div className="shrink-0 w-14 h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 overflow-hidden">
-                    {req.image ? (
-                      <img src={req.image} alt={req.name} className="w-full h-full object-cover" />
+                  <div className="shrink-0 w-14 h-14 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 font-bold text-xl overflow-hidden shadow-sm">
+                    {req.image && !imageErrors[req.id] ? (
+                      <img 
+                        src={req.image} 
+                        alt={req.name} 
+                        className="w-full h-full object-cover" 
+                        onError={() => setImageErrors(prev => ({ ...prev, [req.id]: true }))}
+                      />
                     ) : (
-                      <User className="w-6 h-6" />
+                      req.name ? req.name.charAt(0).toUpperCase() : <User className="w-6 h-6" />
                     )}
                   </div>
 

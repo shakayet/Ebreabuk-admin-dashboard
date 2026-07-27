@@ -4,10 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { MessageSquare, Star, User } from 'lucide-react';
 import api from '@/lib/axios';
 import { formatDistanceToNow } from 'date-fns';
+import { getImageUrl } from '@/lib/utils';
 
 export default function RecentFeedback() {
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const fetchReviews = async () => {
@@ -64,7 +66,7 @@ export default function RecentFeedback() {
         ) : (
           reviews.map((review: any, index: number) => {
             const userName = review.user?.name || "Client User";
-            const userImage = review.user?.image || review.user?.avatar || null;
+            const userImage = getImageUrl(review.user?.image || review.user?.avatar || null);
             const initial = userName.charAt(0).toUpperCase();
             const rating = review.rating || 5;
 
@@ -82,8 +84,13 @@ export default function RecentFeedback() {
                   <div className="flex items-center justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm shrink-0 border border-white shadow-sm overflow-hidden">
-                        {userImage ? (
-                          <img src={userImage} alt={userName} className="w-full h-full object-cover" />
+                        {userImage && !imageErrors[review._id || review.id || index] ? (
+                          <img 
+                            src={userImage} 
+                            alt={userName} 
+                            className="w-full h-full object-cover" 
+                            onError={() => setImageErrors(prev => ({ ...prev, [review._id || review.id || index]: true }))}
+                          />
                         ) : (
                           initial
                         )}
