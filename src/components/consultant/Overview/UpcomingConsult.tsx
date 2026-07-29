@@ -110,11 +110,6 @@ export default function UpcomingConsult() {
                                 : "Your past completed consultations will appear here."}
                         </p>
                     </div>
-                    {activeTab === 'upcoming' && (
-                        <Link href="/consultant/requests" className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition-all">
-                            Check Incoming Requests <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                    )}
                 </div>
             ) : (
                 <div className="space-y-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-1">

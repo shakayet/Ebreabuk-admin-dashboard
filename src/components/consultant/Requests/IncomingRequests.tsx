@@ -81,6 +81,7 @@ const AcceptedActionState = ({ req }: { req: RequestData }) => {
 
 
 export default function IncomingRequests() {
+  const router = useRouter();
   const [requests, setRequests] = useState<RequestData[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"Instant" | "Schedule" | "Callback">("Instant");
@@ -210,6 +211,17 @@ export default function IncomingRequests() {
     if (success) {
       // Then immediately move to confirmed to keep mobile app in sync
       await handleStatusUpdate(id, "confirmed", "accept", true);
+    } else {
+      setProcessing(null);
+    }
+  };
+
+  const handleInstantAccept = async (id: string) => {
+    // For instant requests, we accept, confirm, and instantly route to the call page
+    const success = await handleStatusUpdate(id, "accepted", "accept", false);
+    if (success) {
+      await handleStatusUpdate(id, "confirmed", "accept", false);
+      router.push(`/call?consultationId=${id}`);
     } else {
       setProcessing(null);
     }
@@ -362,7 +374,34 @@ export default function IncomingRequests() {
                     </span>
                   ) : req.status === "accepted" || req.status === "confirmed" ? (
                       <AcceptedActionState req={req} />
-                    ) : (
+                  ) : req.tabType === "Instant" ? (
+                      <>
+                        <button
+                          onClick={() => handleInstantAccept(req.id)}
+                          disabled={processing?.id === req.id}
+                          className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-sm shadow-emerald-500/20 transition-transform active:scale-95 disabled:opacity-70"
+                        >
+                          {processing?.id === req.id && processing?.type === 'accept' ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Check className="w-4 h-4" />
+                          )} 
+                          Accept
+                        </button>
+                        <button
+                          onClick={() => handleReject(req.id)}
+                          disabled={processing?.id === req.id}
+                          className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-rose-500 hover:bg-rose-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-sm shadow-rose-500/20 transition-transform active:scale-95 disabled:opacity-70"
+                        >
+                          {processing?.id === req.id && processing?.type === 'reject' ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <X className="w-4 h-4" />
+                          )} 
+                          Decline
+                        </button>
+                      </>
+                  ) : (
                       <>
                         <button
                           onClick={() => handleAccept(req.id)}

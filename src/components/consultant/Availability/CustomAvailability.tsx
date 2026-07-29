@@ -91,37 +91,36 @@ export default function CustomAvailability() {
 
   return (
     <div className="animate-in fade-in duration-300">
-      
-      {dates.length === 0 ? (
-        <div className="bg-slate-50 rounded-2xl border border-slate-100 flex flex-col items-center justify-center p-12 text-center min-h-[400px]">
-          <div className="w-16 h-16 bg-white rounded-full shadow-sm border border-slate-100 flex items-center justify-center mb-4">
-            <CalendarIcon className="w-8 h-8 text-slate-300" />
+      <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+             <CalendarIcon className="w-5 h-5 text-blue-500" />
+             Read-Only View over customized dates
+          </h3>
+          
+          <div className="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">
+            <span className={`text-sm font-bold ${isOnline ? 'text-emerald-600' : 'text-slate-500'}`}>
+              {isOnline ? 'Online' : 'Offline'}
+            </span>
+            <Switch 
+              checked={isOnline} 
+              onCheckedChange={handleToggleStatus} 
+              className="data-[state=checked]:bg-emerald-500"
+            />
           </div>
-          <h3 className="text-lg font-bold text-slate-800 mb-2">No Custom Availability</h3>
-          <p className="text-slate-500 text-[14px] max-w-sm">
-            To view entries here, select specific dates and configure time slots inside the <strong className="text-slate-700">Recurring Hours</strong> tab. Details will automatically surface here.
-          </p>
         </div>
-      ) : (
-        <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-               <CalendarIcon className="w-5 h-5 text-blue-500" />
-               Read-Only View over customized dates
-            </h3>
-            
-            <div className="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">
-              <span className={`text-sm font-bold ${isOnline ? 'text-emerald-600' : 'text-slate-500'}`}>
-                {isOnline ? 'Online' : 'Offline'}
-              </span>
-              <Switch 
-                checked={isOnline} 
-                onCheckedChange={handleToggleStatus} 
-                className="data-[state=checked]:bg-emerald-500"
-              />
-            </div>
-          </div>
 
+        {dates.length === 0 ? (
+          <div className="bg-slate-50 rounded-2xl border border-slate-100 flex flex-col items-center justify-center p-12 text-center min-h-[300px]">
+            <div className="w-16 h-16 bg-white rounded-full shadow-sm border border-slate-100 flex items-center justify-center mb-4">
+              <CalendarIcon className="w-8 h-8 text-slate-300" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-800 mb-2">No Custom Availability</h3>
+            <p className="text-slate-500 text-[14px] max-w-sm">
+              To view entries here, select specific dates and configure time slots inside the <strong className="text-slate-700">Recurring Hours</strong> tab. Details will automatically surface here.
+            </p>
+          </div>
+        ) : (
           <div className="space-y-4">
             {dates.map((dateStr) => {
               const d = new Date(dateStr);
@@ -173,9 +172,8 @@ export default function CustomAvailability() {
               );
             })}
           </div>
-        </div>
-      )}
-      
+        )}
+      </div>
     </div>
   );
 }
