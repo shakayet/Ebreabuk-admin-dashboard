@@ -165,9 +165,11 @@ export default function UpcomingConsult() {
                                                 <span className="text-orange-500 text-[11px] font-bold uppercase tracking-wider bg-orange-50 px-2 py-0.5 rounded text-center">
                                                     Confirmed
                                                 </span>
-                                                <Link href={`/call?consultationId=${item._id || item.id}`} className="bg-[#FE6D2C] hover:bg-[#E85D20] text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm shadow-[#FE6D2C]/20 transition-transform active:scale-95 text-center flex-1 xl:flex-none inline-block">
-                                                    Join Call
-                                                </Link>
+                                                {item.bookingType !== 'instant' && (
+                                                    <Link href={`/call?consultationId=${item._id || item.id}`} className="bg-[#FE6D2C] hover:bg-[#E85D20] text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm shadow-[#FE6D2C]/20 transition-transform active:scale-95 text-center flex-1 xl:flex-none inline-block">
+                                                        Join Call
+                                                    </Link>
+                                                )}
                                             </>
                                         )}
                                     </div>

@@ -67,7 +67,16 @@ const AcceptedActionState = ({ req }: { req: RequestData }) => {
     );
   }
 
-  // Once the time arrives (or if it's an Instant/Callback default)
+  // If it's an Instant request and we're joining via popup, hide the manual Join Call button
+  if (req.tabType === "Instant") {
+    return (
+      <span className="text-emerald-600 text-[13px] font-bold uppercase tracking-wider bg-emerald-50 border border-emerald-200 px-6 py-2.5 rounded-xl text-center shadow-sm flex items-center justify-center gap-1.5">
+        <Check className="w-4 h-4" /> Accepted
+      </span>
+    );
+  }
+
+  // Once the time arrives (or if it's a Callback default)
   return (
     <button
       onClick={() => router.push(`/call?consultationId=${req.id}`)}

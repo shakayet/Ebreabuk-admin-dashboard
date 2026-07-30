@@ -1,5 +1,6 @@
 import Sidebar from "@/components/consultant/Sidebar";
 import TopBar from "@/components/consultant/TopBar";
+import IncomingCallListener from "@/components/consultant/IncomingCallListener";
 
 export default function DashboardLayout({
   children,
@@ -8,6 +9,7 @@ export default function DashboardLayout({
 }) {
   return (
     <div className="min-h-screen bg-white text-black">
+      <IncomingCallListener />
       <Sidebar />
       <div className="ml-64 flex flex-col min-h-screen">
         <TopBar />
