@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { ArrowLeft, Calendar, Clock, Download, FileText, Image as ImageIcon, Link as LinkIcon, User, Eye } from "lucide-react";
+import generatePDF from 'react-to-pdf';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -39,6 +40,7 @@ interface ReportDetail {
     links: string[];
     pdfUrl: string;
     createdAt: string;
+    reportSummary?: string;
 }
 
 export default function ReportDetailsPage() {
@@ -46,6 +48,7 @@ export default function ReportDetailsPage() {
     const router = useRouter();
     const [report, setReport] = useState<ReportDetail | null>(null);
     const [loading, setLoading] = useState(true);
+    const targetRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const fetchReportDetail = async () => {
@@ -96,7 +99,7 @@ export default function ReportDetailsPage() {
     return (
         <div className="flex flex-col min-h-screen bg-slate-50/50 p-6 md:p-8 lg:p-10 space-y-6 animate-in fade-in duration-500">
             {/* Header Actions */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-4">
                 <Button 
                     variant="ghost" 
                     onClick={() => router.push('/consultant/reports')} 
@@ -105,18 +108,18 @@ export default function ReportDetailsPage() {
                     <ArrowLeft className="h-4 w-4 mr-2" /> Back to Reports
                 </Button>
 
-                {report.pdfUrl && (
-                    <Button 
-                        onClick={() => window.open(getAssetUrl(report.pdfUrl), '_blank')}
-                        className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-200"
-                    >
-                        <Download className="mr-2 h-4 w-4" /> Download PDF
-                    </Button>
-                )}
+                <Button 
+                    onClick={() => generatePDF(targetRef, {filename: `report-${report._id}.pdf`})}
+                    className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-200"
+                >
+                    <Download className="mr-2 h-4 w-4" /> Download PDF
+                </Button>
             </div>
 
-            {/* Top Overview Card */}
-            <Card className="border-none shadow-sm rounded-[2rem] bg-white overflow-hidden">
+            {/* Printable Content */}
+            <div ref={targetRef} className="space-y-6 bg-slate-50/50 p-6 rounded-3xl">
+                {/* Top Overview Card */}
+                <Card className="border-none shadow-sm rounded-[2rem] bg-white overflow-hidden">
                 <CardContent className="p-6 md:p-8">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <div className="flex items-center gap-4">
@@ -147,12 +150,6 @@ export default function ReportDetailsPage() {
                                     {format(new Date(report.createdAt), 'MMM dd, yyyy')}
                                 </p>
                             </div>
-                            <div>
-                                <p className="text-sm font-medium text-slate-500 mb-1 flex items-center gap-1.5"><Clock className="h-4 w-4" /> Duration</p>
-                                <p className="text-base font-semibold text-slate-900">
-                                    {report.duration} mins
-                                </p>
-                            </div>
                         </div>
                     </div>
                 </CardContent>
@@ -162,11 +159,11 @@ export default function ReportDetailsPage() {
             <div className="flex flex-col lg:flex-row gap-6">
                 {/* Conversation Body */}
                 <div className="flex-1 space-y-6">
-                    <Card className="border-none shadow-sm rounded-[2rem] bg-white h-full">
+                    <Card className="border-none shadow-sm rounded-[2rem] bg-white">
                         <CardContent className="p-6 md:p-8">
                             <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
                                 <FileText className="h-5 w-5 text-blue-500" />
-                                Conversation Summary
+                                Conversation
                             </h3>
                             <Separator className="mb-6 bg-slate-100" />
                             <div className="whitespace-pre-wrap text-slate-700 leading-relaxed font-medium bg-slate-50/50 p-6 rounded-2xl border border-slate-100">
@@ -174,6 +171,21 @@ export default function ReportDetailsPage() {
                             </div>
                         </CardContent>
                     </Card>
+
+                    {report.reportSummary && (
+                        <Card className="border-none shadow-sm rounded-[2rem] bg-white">
+                            <CardContent className="p-6 md:p-8">
+                                <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <FileText className="h-5 w-5 text-purple-500" />
+                                    Report Summary
+                                </h3>
+                                <Separator className="mb-6 bg-slate-100" />
+                                <div className="whitespace-pre-wrap text-slate-700 leading-relaxed font-medium bg-slate-50/50 p-6 rounded-2xl border border-slate-100">
+                                    {report.reportSummary}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
 
                 {/* Sidebar Details */}
@@ -250,6 +262,7 @@ export default function ReportDetailsPage() {
                         </Card>
                     )}
                 </div>
+            </div>
             </div>
         </div>
     );

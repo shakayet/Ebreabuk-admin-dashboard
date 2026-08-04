@@ -93,8 +93,8 @@ export default function IncomingRequests() {
   const router = useRouter();
   const [requests, setRequests] = useState<RequestData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"Instant" | "Schedule" | "Callback">("Instant");
-  const [counts, setCounts] = useState({ Instant: 0, Schedule: 0, Callback: 0 });
+  const [activeTab, setActiveTab] = useState<"Schedule" | "Callback">("Schedule");
+  const [counts, setCounts] = useState({ Schedule: 0, Callback: 0 });
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   const refreshData = async (silent = false) => {
@@ -108,13 +108,6 @@ export default function IncomingRequests() {
         
         // 1. Update Counts (all that are not yet accepted, confirmed, completed, or rejected)
         const newCounts = {
-          Instant: allData.filter((r: any) => 
-            r.bookingType?.toLowerCase() === "instant" && 
-            r.status?.toLowerCase() !== "accepted" && 
-            r.status?.toLowerCase() !== "confirmed" && 
-            r.status?.toLowerCase() !== "completed" && 
-            r.status?.toLowerCase() !== "rejected"
-          ).length,
           Schedule: allData.filter((r: any) => 
             (r.bookingType?.toLowerCase() === "scheduled" || r.bookingType?.toLowerCase() === "schedule") && 
             r.status?.toLowerCase() !== "accepted" && 
@@ -236,11 +229,25 @@ export default function IncomingRequests() {
     }
   };
 
+  const handleCallbackAccept = async (id: string) => {
+    try {
+      setProcessing({ id, type: 'accept' });
+      const response = await api.post(`/consultation/initiate-callback/${id}`);
+      if (response.data.success) {
+        toast.success(response.data.message || "Callback initiated successfully!");
+        router.push(`/call?consultationId=${id}&isCallback=true`);
+      }
+    } catch (error: any) {
+      console.error("[Callback Init Error]:", error);
+      toast.error(error.response?.data?.message || "Failed to initiate callback");
+      setProcessing(null);
+    }
+  };
+
   const handleReject = async (id: string) => {
     await handleStatusUpdate(id, "rejected", "reject");
   };
 
-  const instantCount = counts.Instant;
   const scheduleCount = counts.Schedule;
   const callbackCount = counts.Callback;
 
@@ -250,11 +257,19 @@ export default function IncomingRequests() {
     <div className="w-full mx-auto space-y-8 animate-in fade-in duration-500">
 
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Incoming Requests</h1>
-        <p className="text-slate-500 mt-1 font-medium text-[15px]">
-          Manage your consultation requests and bookings.
-        </p>
+      <div className="flex justify-between items-center flex-wrap gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Incoming Requests</h1>
+          <p className="text-slate-500 mt-1 font-medium text-[15px]">
+            Manage your consultation requests and bookings.
+          </p>
+        </div>
+        <button 
+          onClick={() => router.push('/consultant/requests/history')}
+          className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition-colors shadow-sm"
+        >
+          <Clock className="w-4 h-4" /> History
+        </button>
       </div>
 
       {/* Main Container */}
@@ -262,24 +277,7 @@ export default function IncomingRequests() {
 
         {/* Custom Tabs Navigation */}
         <div className="flex flex-col sm:flex-row border-b border-slate-100 px-2 sm:px-6">
-          <button
-            onClick={() => setActiveTab("Instant")}
-            className={cn(
-              "flex-1 flex items-center justify-center gap-2 py-4 text-[14px] font-bold border-b-2 transition-colors",
-              activeTab === "Instant"
-                ? "text-blue-500 border-blue-500"
-                : "text-slate-500 hover:text-slate-700 border-transparent"
-            )}
-          >
-            <Video className="w-4 h-4" />
-            Instant Requests
-            <span className={cn(
-              "text-[11px] w-5 h-5 rounded-full flex items-center justify-center font-bold",
-              activeTab === "Instant" ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-600"
-            )}>
-              {instantCount}
-            </span>
-          </button>
+
 
           <button
             onClick={() => setActiveTab("Schedule")}
@@ -410,6 +408,19 @@ export default function IncomingRequests() {
                           Decline
                         </button>
                       </>
+                  ) : req.tabType === "Callback" ? (
+                      <button
+                        onClick={() => handleCallbackAccept(req.id)}
+                        disabled={processing?.id === req.id}
+                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-sm shadow-emerald-500/20 transition-transform active:scale-95 disabled:opacity-70"
+                      >
+                        {processing?.id === req.id && processing?.type === 'accept' ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <PhoneCall className="w-4 h-4" />
+                        )} 
+                        Call Back
+                      </button>
                   ) : (
                       <>
                         <button

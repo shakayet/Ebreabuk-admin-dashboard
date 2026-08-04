@@ -16,7 +16,7 @@ interface RecurringHoursProps {
 const generateTimeOptions = (minTime?: string) => {
   const options = [];
   for (let h = 0; h < 24; h++) {
-    for (let m = 0; m < 60; m += 15) {
+    for (let m = 0; m < 60; m += 30) {
       const timeString = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       if (!minTime || timeString >= minTime) {
         options.push({
@@ -291,7 +291,7 @@ export default function RecurringHours({ availabilityData, setAvailabilityData }
               {loadingSlots && <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />}
             </div>
             <p className="text-slate-500 text-sm mb-8">
-              Configure your specific availability for this date.
+              Configure your specific unavailability for this date.
             </p>
 
             <div className="space-y-4">
@@ -376,7 +376,7 @@ export default function RecurringHours({ availabilityData, setAvailabilityData }
                  <div className="text-center py-8 bg-white rounded-xl border border-slate-100 shadow-sm border-dashed">
                    <Clock className="w-8 h-8 text-slate-300 mx-auto mb-3" />
                    <p className="text-slate-600 font-bold text-[15px]">No time slots yet</p>
-                   <p className="text-slate-400 text-sm mt-1">You are currently unavailable on this date.</p>
+                   <p className="text-slate-400 text-sm mt-1">You are currently available on this date.</p>
                  </div>
                )}
 
@@ -395,7 +395,7 @@ export default function RecurringHours({ availabilityData, setAvailabilityData }
             </div>
             <h3 className="text-lg font-bold text-slate-800 mb-2">Select Date</h3>
             <p className="text-slate-500 text-[14px] max-w-sm">
-              Select specific dates on the calendar to configure availability.
+              Select specific dates on the calendar to configure unavailability.
             </p>
           </div>
         )}

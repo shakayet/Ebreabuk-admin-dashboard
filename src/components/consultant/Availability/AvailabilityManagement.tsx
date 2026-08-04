@@ -26,7 +26,7 @@ export default function AvailabilityManagement() {
       if (!userId) return;
 
       try {
-        const response = await api.get(`/consultation/my-availability`);
+        const response = await api.get(`/consultation/unavailability`);
         if (response.data.success && response.data.data?.slots) {
           const fetchedData: Record<string, TimeSlot[]> = {};
           
@@ -78,13 +78,13 @@ export default function AvailabilityManagement() {
 
       console.log("Saving slots payload (filtered):", { slots });
 
-      const response = await api.post('/consultation/availability', { slots });
+      const response = await api.post('/consultation/unavailability', { slots });
       console.log("Save Response:", response.data);
-      toast.success("Availability updated successfully!");
+      toast.success("Unavailability updated successfully!");
     } catch (error: any) {
       console.error("Error saving availability:", error);
       console.error("Error response data:", error.response?.data);
-      toast.error(error.response?.data?.message || "Failed to save availability.");
+      toast.error(error.response?.data?.message || "Failed to save unavailability.");
     } finally {
       setSaving(false);
     }
@@ -96,8 +96,8 @@ export default function AvailabilityManagement() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Availability Management</h1>
-          <p className="text-slate-500 text-[15px]">Set your working hours and manage your calendar.</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Unavailability Management</h1>
+          <p className="text-slate-500 text-[15px]">Set your unavailable hours and manage your calendar.</p>
         </div>
       </div>
 
@@ -106,7 +106,7 @@ export default function AvailabilityManagement() {
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center space-y-4">
             <div className="w-10 h-10 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-            <p className="text-slate-500 font-medium text-sm">Loading availability...</p>
+            <p className="text-slate-500 font-medium text-sm">Loading unavailability...</p>
           </div>
         ) : (
           <Tabs defaultValue="recurring" className="w-full flex-1">
@@ -122,7 +122,7 @@ export default function AvailabilityManagement() {
                   value="custom"
                   className="flex-1 py-4 text-[13px] font-bold transition-none rounded-none border-b-2 border-transparent data-[state=active]:text-blue-600 data-[state=active]:border-blue-600 data-[state=active]:shadow-none data-[state=inactive]:text-slate-400 hover:text-slate-700"
                 >
-                  Custom Availability (Date Specific)
+                  Custom Unavailability (Date Specific)
                 </TabsTrigger>
               </TabsList>
             </div>

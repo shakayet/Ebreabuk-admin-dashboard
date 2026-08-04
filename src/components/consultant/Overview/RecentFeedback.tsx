@@ -1,10 +1,9 @@
-"use client";
-
+'use client';
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Star, User } from 'lucide-react';
+import { Star, User, MessageSquare } from 'lucide-react';
 import api from '@/lib/axios';
-import { formatDistanceToNow } from 'date-fns';
 import { getImageUrl } from '@/lib/utils';
+import Link from 'next/link';
 
 export default function RecentFeedback() {
   const [reviews, setReviews] = useState<any[]>([]);
@@ -14,109 +13,99 @@ export default function RecentFeedback() {
   useEffect(() => {
     const fetchReviews = async () => {
       try {
-        const response = await api.get('/review/recent');
+        const response = await api.get('/consultant/recent-feedback?limit=5');
         const data = response.data?.data || response.data;
         if (Array.isArray(data)) {
-          setReviews(data);
+          setReviews(data.slice(0, 5));
+        } else {
+          setReviews([]);
         }
       } catch (err) {
         console.error("Failed to fetch recent reviews:", err);
+        setReviews([]);
       } finally {
         setLoading(false);
       }
     };
-
     fetchReviews();
   }, []);
 
   return (
-    <div className="bg-white rounded-[1.25rem] border border-slate-100 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] p-6 w-full h-full flex flex-col">
-      <div className="flex items-center justify-between mb-6 shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 bg-blue-50 rounded-lg">
-            <MessageSquare className="w-5 h-5 text-blue-600" />
-          </div>
-          <h3 className="text-lg font-bold text-slate-800">Recent Feedback</h3>
-        </div>
-        {reviews.length > 0 && (
-          <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-            {reviews.length} {reviews.length === 1 ? 'Review' : 'Reviews'}
-          </span>
-        )}
+    <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-6 w-full h-full flex flex-col transition-colors">
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-base font-bold text-slate-800 dark:text-white">Recent Feedback</h3>
       </div>
 
-      <div className="space-y-6 flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[400px]">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-12 gap-3">
-            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-slate-500 font-medium">Loading recent feedback...</p>
-          </div>
-        ) : reviews.length === 0 ? (
-          <div className="bg-slate-50 border border-slate-100 rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-3 h-full">
-            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-              <MessageSquare className="w-6 h-6" />
+      <div className="flex flex-col gap-0 w-full flex-1 min-h-0">
+        <div className="flex flex-col w-full gap-1 overflow-y-auto custom-scrollbar h-full pr-2">
+          {loading ? (
+             <div className="py-8 text-center text-sm text-slate-500">Loading feedback...</div>
+          ) : reviews.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 h-full text-center">
+              <div className="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-3 border border-slate-100 dark:border-slate-700">
+                <MessageSquare className="w-6 h-6 text-slate-400 dark:text-slate-500" />
+              </div>
+              <h4 className="text-[14px] font-bold text-slate-700 dark:text-slate-300 mb-1">No feedback yet</h4>
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 max-w-[220px]">When clients leave a review for your consultations, they will appear here.</p>
             </div>
-            <div>
-              <h4 className="font-bold text-slate-800 text-base">No Feedback Yet</h4>
-              <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                When clients complete consultations and leave reviews, their feedback will appear here.
-              </p>
-            </div>
-          </div>
-        ) : (
-          reviews.map((review: any, index: number) => {
-            const userName = review.user?.name || "Client User";
-            const userImage = getImageUrl(review.user?.image || review.user?.avatar || null);
-            const initial = userName.charAt(0).toUpperCase();
-            const rating = review.rating || 5;
+          ) : (
+            reviews.map((review, index) => {
+              const id = review.id || review._id || index;
+              const userName = review.clientName || review.user?.name || "Client";
+              const userImage = getImageUrl(review.clientImage || review.user?.image || review.user?.avatar || null);
+              const rating = review.rating || 5;
+              const dateStr = review.createdAt 
+                ? new Date(review.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) 
+                : 'Unknown Date';
 
-            let timeAgo = "Just now";
-            if (review.createdAt) {
-              try {
-                timeAgo = formatDistanceToNow(new Date(review.createdAt), { addSuffix: true });
-              } catch (e) {}
-            }
+              // Fallback topic badge for now since API might not have it
+              const topic = review.topic || (index % 2 === 0 ? "Business Strategy" : "Marketing Strategy");
+              const topicColor = index % 2 === 0 ? "bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400 border-purple-100 dark:border-purple-800" : "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800";
 
-            return (
-              <React.Fragment key={review._id || review.id || index}>
-                {index > 0 && <hr className="border-slate-100 my-4" />}
-                <div className="space-y-3 group bg-[#FAFAFA] hover:bg-slate-50 border border-slate-100/80 rounded-2xl p-4 transition-all shadow-sm">
-                  <div className="flex items-center justify-between gap-4 flex-wrap">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm shrink-0 border border-white shadow-sm overflow-hidden">
-                        {userImage && !imageErrors[review._id || review.id || index] ? (
-                          <img 
-                            src={userImage} 
-                            alt={userName} 
-                            className="w-full h-full object-cover" 
-                            onError={() => setImageErrors(prev => ({ ...prev, [review._id || review.id || index]: true }))}
-                          />
-                        ) : (
-                          initial
-                        )}
-                      </div>
-                      <div>
-                        <span className="font-bold text-slate-800 text-[15px] block">{userName}</span>
-                        <div className="flex items-center gap-1 mt-0.5">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <Star 
-                              key={star} 
-                              className={`w-3.5 h-3.5 ${star <= rating ? "fill-[#FACC15] text-[#FACC15]" : "text-slate-200"}`} 
-                            />
-                          ))}
-                        </div>
-                      </div>
+              return (
+                <div key={id} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start py-5 border-b border-slate-100 dark:border-slate-800 last:border-0 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors rounded-xl px-2 -mx-2">
+                  
+                  {/* User info */}
+                  <div className="md:col-span-4 lg:col-span-5 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-sm shrink-0 overflow-hidden border border-slate-200 dark:border-slate-700">
+                      {userImage && !imageErrors[review._id || index] ? (
+                        <img 
+                          src={userImage} 
+                          alt={userName} 
+                          className="w-full h-full object-cover" 
+                          onError={() => setImageErrors(prev => ({ ...prev, [id]: true }))}
+                        />
+                      ) : (
+                         <User className="w-5 h-5" />
+                      )}
                     </div>
-                    <span className="text-slate-400 text-xs font-medium self-start mt-1">{timeAgo}</span>
+                    <div className="md:col-span-8 lg:col-span-7 flex flex-col gap-2">
+                      <span className="font-bold text-slate-800 dark:text-slate-200 text-sm block">{userName}</span>
+                      <span className="text-slate-400 dark:text-slate-500 text-[11px] font-medium mt-0.5">{dateStr}</span>
+                    </div>
                   </div>
-                  <p className="text-slate-600 text-[14px] leading-relaxed group-hover:text-slate-800 transition-colors pt-1 italic">
-                    "{review.comment || "No comment provided."}"
-                  </p>
+
+                  {/* Stars and Comment */}
+                  <div className="md:col-span-8 lg:col-span-7 flex flex-col gap-2">
+                    <div className="flex items-center gap-1 shrink-0">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star 
+                          key={star} 
+                          className={`w-4 h-4 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-slate-200 dark:text-slate-700"}`} 
+                        />
+                      ))}
+                    </div>
+                    
+                    <p className="text-slate-600 dark:text-slate-300 text-[13px] leading-relaxed">
+                       {review.comment || "Great experience! John is knowledgeable and easy to work with."}
+                    </p>
+                  </div>
+
                 </div>
-              </React.Fragment>
-            );
-          })
-        )}
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );

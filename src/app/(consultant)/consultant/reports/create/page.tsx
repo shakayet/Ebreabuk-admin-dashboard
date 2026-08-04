@@ -8,24 +8,28 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, Suspense } from "react";
 import api from "@/lib/axios";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
-export default function ReportsCreatePage() {
+function CreateReportContent() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const initialConsultationId = searchParams.get('consultationId') || "";
+
     const [images, setImages] = useState<{ name: string; size: string; file: File }[]>([]);
     const [links, setLinks] = useState<string[]>([]);
     const [newLink, setNewLink] = useState("");
-    const [consultationId, setConsultationId] = useState("");
+    const [consultationId, setConsultationId] = useState(initialConsultationId);
     const [conversation, setConversation] = useState("");
     const [sending, setSending] = useState(false);
     const [fetchingTranscript, setFetchingTranscript] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { user } = useAuth();
+    
     // Debounced automatic transcript fetching logic
     useEffect(() => {
         const fetchTranscript = async () => {
@@ -311,5 +315,13 @@ export default function ReportsCreatePage() {
                 </Button>
             </div>
         </div>
+    );
+}
+
+export default function ReportsCreatePage() {
+    return (
+        <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-blue-500" /></div>}>
+            <CreateReportContent />
+        </Suspense>
     );
 }

@@ -109,8 +109,8 @@ export default function LegalManagementPage() {
     <div className="py-10 animate-in fade-in duration-500 space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Legal Management</h1>
-          <p className="text-slate-500 mt-1 font-medium">Manage your platform's Terms and Conditions.</p>
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white transition-colors">Legal Management</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium transition-colors">Manage your platform's Terms and Conditions.</p>
         </div>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -120,10 +120,10 @@ export default function LegalManagementPage() {
               Add terms and condition
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px] rounded-[2rem] p-8 border-none shadow-2xl">
+          <DialogContent className="sm:max-w-[600px] rounded-[2rem] p-8 border-none shadow-2xl dark:bg-[#1e293b] dark:text-white transition-colors">
             <DialogHeader className="mb-6">
-              <DialogTitle className="text-2xl font-bold text-slate-800 flex items-center gap-3">
-                <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
+              <DialogTitle className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-3">
+                <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
                   <Shield className="w-6 h-6" />
                 </div>
                 Add New Term
@@ -132,22 +132,22 @@ export default function LegalManagementPage() {
             
             <div className="space-y-6">
               <div className="space-y-3">
-                <label className="text-sm font-bold text-slate-700 ml-1">Title</label>
+                <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1">Title</label>
                 <Input 
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Privacy and Data Usage"
-                  className="h-14 rounded-2xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-blue-500/20 transition-all font-semibold text-slate-800"
+                  className="h-14 rounded-2xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0f172a] focus:bg-white dark:focus:bg-[#1e293b] focus:ring-blue-500/20 transition-all font-semibold text-slate-800 dark:text-white dark:placeholder:text-slate-500"
                 />
               </div>
               
               <div className="space-y-3">
-                <label className="text-sm font-bold text-slate-700 ml-1">Content</label>
+                <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1">Content</label>
                 <Textarea 
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Write the legal content here..."
-                  className="min-h-[200px] rounded-2xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-blue-500/20 transition-all font-medium p-6 resize-none text-slate-600"
+                  className="min-h-[200px] rounded-2xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0f172a] focus:bg-white dark:focus:bg-[#1e293b] focus:ring-blue-500/20 transition-all font-medium p-6 resize-none text-slate-600 dark:text-slate-300 dark:placeholder:text-slate-500"
                 />
               </div>
 
@@ -170,45 +170,45 @@ export default function LegalManagementPage() {
         </Dialog>
       </div>
 
-      <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-3xl overflow-hidden bg-white">
+      <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none rounded-3xl overflow-hidden bg-white dark:bg-[#1e293b] dark:border dark:border-slate-800 transition-colors">
         <CardContent className="p-0">
           {loading ? (
-            <div className="flex flex-col items-center justify-center p-20 text-slate-400">
-              <Loader2 className="w-8 h-8 animate-spin mb-4 text-blue-500" />
+            <div className="flex flex-col items-center justify-center p-20 text-slate-400 dark:text-slate-500">
+              <Loader2 className="w-8 h-8 animate-spin mb-4 text-blue-500 dark:text-blue-400" />
               <p className="font-medium">Loading terms...</p>
             </div>
           ) : terms.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-24 text-center space-y-4">
-              <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-2">
+              <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800/50 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-600 mb-2">
                 <Shield className="w-10 h-10" />
               </div>
-              <h3 className="text-xl font-bold text-slate-800">No terms found</h3>
-              <p className="text-slate-500 font-medium max-w-sm">You haven't added any terms and conditions yet. Click the button above to get started.</p>
+              <h3 className="text-xl font-bold text-slate-800 dark:text-white">No terms found</h3>
+              <p className="text-slate-500 dark:text-slate-400 font-medium max-w-sm">You haven't added any terms and conditions yet. Click the button above to get started.</p>
             </div>
           ) : (
             <Table>
-              <TableHeader className="bg-slate-50/80">
-                <TableRow className="border-slate-100 hover:bg-transparent">
-                  <TableHead className="py-5 font-bold text-slate-600 rounded-tl-3xl pl-8">Title</TableHead>
-                  <TableHead className="py-5 font-bold text-slate-600 w-[45%]">Content snippet</TableHead>
-                  <TableHead className="py-5 font-bold text-slate-600">Created At</TableHead>
-                  <TableHead className="py-5 font-bold text-slate-600 text-right rounded-tr-3xl pr-8">Actions</TableHead>
+              <TableHeader className="bg-slate-50/80 dark:bg-slate-800/50">
+                <TableRow className="border-slate-100 dark:border-slate-800 hover:bg-transparent">
+                  <TableHead className="py-5 font-bold text-slate-600 dark:text-slate-400 rounded-tl-3xl pl-8">Title</TableHead>
+                  <TableHead className="py-5 font-bold text-slate-600 dark:text-slate-400 w-[45%]">Content snippet</TableHead>
+                  <TableHead className="py-5 font-bold text-slate-600 dark:text-slate-400">Created At</TableHead>
+                  <TableHead className="py-5 font-bold text-slate-600 dark:text-slate-400 text-right rounded-tr-3xl pr-8">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {terms.map((term) => (
-                  <TableRow key={term._id} className="border-slate-100 transition-colors hover:bg-slate-50/50 group">
-                    <TableCell className="py-5 pl-8 font-bold text-slate-800 align-top">
+                  <TableRow key={term._id} className="border-slate-100 dark:border-slate-800 transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30 group">
+                    <TableCell className="py-5 pl-8 font-bold text-slate-800 dark:text-slate-200 align-top">
                       {term.title}
                     </TableCell>
                     <TableCell className="py-5 align-top">
-                      <p className="text-slate-500 font-medium line-clamp-2 text-[14px] leading-relaxed">
+                      <p className="text-slate-500 dark:text-slate-400 font-medium line-clamp-2 text-[14px] leading-relaxed">
                         {term.content}
                       </p>
                     </TableCell>
-                    <TableCell className="py-5 text-slate-500 font-medium align-top">
+                    <TableCell className="py-5 text-slate-500 dark:text-slate-400 font-medium align-top">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-slate-400" />
+                        <Calendar className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                         {term.createdAt ? format(new Date(term.createdAt), 'MMM dd, yyyy') : 'N/A'}
                       </div>
                     </TableCell>
@@ -216,7 +216,7 @@ export default function LegalManagementPage() {
                       <Button
                         variant="ghost"
                         onClick={() => setDeleteId(term._id)}
-                        className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all h-10 w-10 p-0"
+                        className="text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-all h-10 w-10 p-0"
                       >
                         <Trash2 className="w-5 h-5" />
                       </Button>
@@ -231,15 +231,15 @@ export default function LegalManagementPage() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
-        <DialogContent className="sm:max-w-md rounded-[2rem] p-8 border-none shadow-2xl">
+        <DialogContent className="sm:max-w-md rounded-[2rem] p-8 border-none shadow-2xl dark:bg-[#1e293b] transition-colors">
           <DialogHeader className="mb-4">
-            <DialogTitle className="text-2xl font-bold text-slate-800 text-center">Confirm Deletion</DialogTitle>
+            <DialogTitle className="text-2xl font-bold text-slate-800 dark:text-white text-center">Confirm Deletion</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col items-center justify-center space-y-4">
-            <div className="w-16 h-16 bg-rose-50 rounded-full flex items-center justify-center text-rose-500 mb-2">
+            <div className="w-16 h-16 bg-rose-50 dark:bg-rose-950/30 rounded-full flex items-center justify-center text-rose-500 dark:text-rose-400 mb-2">
               <Trash2 className="w-8 h-8" />
             </div>
-            <p className="text-slate-500 text-center font-medium max-w-[280px]">
+            <p className="text-slate-500 dark:text-slate-400 text-center font-medium max-w-[280px]">
               Are you sure you want to delete this term? This action cannot be undone.
             </p>
           </div>
@@ -247,7 +247,7 @@ export default function LegalManagementPage() {
             <Button
               variant="ghost"
               onClick={() => setDeleteId(null)}
-              className="flex-1 rounded-2xl h-12 font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+              className="flex-1 rounded-2xl h-12 font-bold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               disabled={isDeleting}
             >
               Cancel

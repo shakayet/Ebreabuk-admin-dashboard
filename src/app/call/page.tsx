@@ -11,6 +11,7 @@ function CallPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const consultationId = searchParams.get('consultationId');
+  const isCallback = searchParams.get('isCallback') === 'true';
 
   const [sessionData, setSessionData] = useState<{
     sessionId: string;
@@ -265,6 +266,9 @@ function CallPageContent() {
         hasRemoteUserJoined={hasRemoteUserJoined}
         connectionState={connectionState}
         remoteUsers={remoteUsers}
+        isCallback={isCallback}
+        clientName={consultationDetails?.clientName}
+        clientImage={consultationDetails?.clientImage}
       />
 
       {/* 📊 Right Section (Context & Transcription) */}

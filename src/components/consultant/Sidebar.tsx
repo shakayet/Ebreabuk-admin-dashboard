@@ -19,7 +19,7 @@ const items = [
   {
     group: "Consultant Menu", links: [
       { href: "/consultant/overview", label: "Overview", Icon: LayoutDashboard },
-      { href: "/consultant/availability", label: "Availability", Icon: Clock },
+      { href: "/consultant/availability", label: "Unavailability", Icon: Clock },
       { href: "/consultant/requests", label: "Requests", Icon: ClipboardList },
       { href: "/consultant/reports", label: "Reports", Icon: FileText },
     ]

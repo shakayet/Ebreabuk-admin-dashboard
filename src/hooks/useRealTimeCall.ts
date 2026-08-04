@@ -255,7 +255,7 @@ export function useRealTimeCall({ appId, channel, token, uid = null, consultatio
         });
       });
 
-      // Listen for Agora DataStream / WebSocket live transcription messages from Agora STT bot
+       // Listen for Agora DataStream / WebSocket live transcription messages from Agora STT bot
        client.on('stream-message', async (uid, payload) => {
          console.log(`📥 Received stream message from UID: ${uid}`);
          
@@ -265,21 +265,41 @@ export function useRealTimeCall({ appId, channel, token, uid = null, consultatio
            return;
          }
 
-         const result = parseAgoraSttPayload(payload);
-          console.log('📥 STT BOT PARSED:', result);
+         let result = null;
 
-          if (consultationId && result?.text) {
-            // Forward to backend → persists + fans out via Socket.IO transcript:new
-            // The socket event is the single source of truth for the UI — no optimistic dispatch needed.
-            api.post(`/transcription/${consultationId}/ingest`, {
-              uid: result.uid,
-              text: result.text,
-              isFinal: result.isFinal,
-              timestamp: result.startMs,
-            }).catch((err: any) => {
-              console.error('Failed to relay transcript chunk:', err);
-            });
-          }
+         // Attempt JSON decoding first
+         try {
+           const text = new TextDecoder('utf-8').decode(payload);
+           const json = JSON.parse(text);
+           
+           if (json && typeof json === 'object') {
+             // Handle potential Agora JSON formats
+             result = {
+               uid: json.uid || json.speakerUid,
+               text: json.text || (json.words && Array.isArray(json.words) ? json.words.map((w: any) => w.text).join('') : ''),
+               isFinal: json.isFinal !== undefined ? json.isFinal : (json.is_final || false),
+               startMs: json.timestamp || json.startMs || Date.now()
+             };
+           }
+         } catch (e) {
+           // Not JSON (or invalid), fallback to Protobuf parsing
+           result = parseAgoraSttPayload(payload);
+         }
+
+         console.log('📥 STT BOT PARSED:', result);
+
+         if (consultationId && result?.text) {
+           // Forward to backend → persists + fans out via Socket.IO transcript:new
+           // The socket event is the single source of truth for the UI — no optimistic dispatch needed.
+           api.post(`/transcription/${consultationId}/ingest`, {
+             uid: result.uid,
+             text: result.text,
+             isFinal: result.isFinal,
+             timestamp: result.startMs,
+           }).catch((err: any) => {
+             console.error('Failed to relay transcript chunk:', err);
+           });
+         }
       });
 
       try {

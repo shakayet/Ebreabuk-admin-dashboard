@@ -6,39 +6,11 @@ import { TimeSlot } from './AvailabilityManagement';
 import api from '@/lib/axios';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
-import { Switch } from '@/components/ui/switch';
-import { toast } from 'sonner';
 
 export default function CustomAvailability() {
   const [availabilityData, setAvailabilityData] = useState<Record<string, any[]>>({});
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
-  const [isOnline, setIsOnline] = useState(user?.activeStatus ?? true);
-
-  useEffect(() => {
-    if (user && user.activeStatus !== undefined) {
-      setIsOnline(user.activeStatus);
-    }
-  }, [user]);
-
-  const handleToggleStatus = async (newStatus: boolean) => {
-    try {
-      setIsOnline(newStatus);
-      const response = await api.patch('/user/toggle-status', {
-        activeStatus: newStatus
-      });
-      if (response.data.success) {
-        toast.success(response.data.message || `Status successfully updated to ${newStatus ? 'online' : 'offline'}`);
-      } else {
-        setIsOnline(!newStatus);
-        toast.error("Failed to update status");
-      }
-    } catch (error: any) {
-      console.error("Error toggling status:", error);
-      setIsOnline(!newStatus);
-      toast.error(error.response?.data?.message || "Failed to update status");
-    }
-  };
 
   useEffect(() => {
     const fetchSlots = async () => {
@@ -47,7 +19,7 @@ export default function CustomAvailability() {
 
       try {
         setLoading(true);
-        const response = await api.get(`/consultation/my-availability`);
+        const response = await api.get(`/consultation/unavailability`);
         if (response.data.success && response.data.data?.slots) {
           const fetchedData: Record<string, any[]> = {};
           response.data.data.slots.forEach((slot: any) => {
@@ -84,7 +56,7 @@ export default function CustomAvailability() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
         <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-4" />
-        <p className="text-slate-500 text-sm">Loading availability...</p>
+        <p className="text-slate-500 text-sm">Loading unavailability...</p>
       </div>
     );
   }
@@ -97,17 +69,6 @@ export default function CustomAvailability() {
              <CalendarIcon className="w-5 h-5 text-blue-500" />
              Read-Only View over customized dates
           </h3>
-          
-          <div className="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">
-            <span className={`text-sm font-bold ${isOnline ? 'text-emerald-600' : 'text-slate-500'}`}>
-              {isOnline ? 'Online' : 'Offline'}
-            </span>
-            <Switch 
-              checked={isOnline} 
-              onCheckedChange={handleToggleStatus} 
-              className="data-[state=checked]:bg-emerald-500"
-            />
-          </div>
         </div>
 
         {dates.length === 0 ? (
@@ -115,7 +76,7 @@ export default function CustomAvailability() {
             <div className="w-16 h-16 bg-white rounded-full shadow-sm border border-slate-100 flex items-center justify-center mb-4">
               <CalendarIcon className="w-8 h-8 text-slate-300" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800 mb-2">No Custom Availability</h3>
+            <h3 className="text-lg font-bold text-slate-800 mb-2">No Custom Unavailability</h3>
             <p className="text-slate-500 text-[14px] max-w-sm">
               To view entries here, select specific dates and configure time slots inside the <strong className="text-slate-700">Recurring Hours</strong> tab. Details will automatically surface here.
             </p>
@@ -139,7 +100,7 @@ export default function CustomAvailability() {
 
                   <div className="flex-1 flex flex-wrap gap-3">
                     {slots.map((slot, i) => {
-                      const isUnavailable = slot.isBooked || slot.status?.toLowerCase() === 'booked' || slot.status?.toLowerCase() === 'unavailable';
+                      const isUnavailable = true;
                       return (
                         <div key={i} className={cn(
                           "flex flex-col gap-1 px-3 py-2 rounded-xl shadow-sm border transition-all",

@@ -246,8 +246,8 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
       {/* Header section */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{role === "USER" ? "Customers" : "Consultants"}</h1>
-          <p className="text-slate-500 mt-1 font-medium text-sm">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{role === "USER" ? "Customers" : "Consultants"}</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium text-sm">
             Manage {role === "USER" ? "customers" : "consultants"} and their statuses
           </p>
         </div>
@@ -272,10 +272,10 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
               Add Consultant
             </button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto dark:bg-[#1e293b] dark:text-white border-none">
             <DialogHeader>
               <DialogTitle className="text-xl font-bold">Add Consultant</DialogTitle>
-              <DialogDescription>Add a new consultant to the system.</DialogDescription>
+              <DialogDescription className="dark:text-slate-400">Add a new consultant to the system.</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSignup} className="space-y-4 mt-2">
               <div className="space-y-1">
@@ -463,17 +463,17 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+      <div className="bg-white dark:bg-[#1e293b] border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
 
         {/* Search Bar */}
-        <div className="p-4 border-b border-slate-100">
+        <div className="p-4 border-b border-slate-100 dark:border-slate-800">
             <div className="relative w-full max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
                 <Input
                     placeholder="Search by name, email, or ID..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9 h-10 bg-white border-slate-200 rounded-xl text-[13px] text-slate-800 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-blue-100"
+                    className="pl-9 h-10 bg-white dark:bg-[#0f172a] border-slate-200 dark:border-slate-700 rounded-xl text-[13px] text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-1 focus-visible:ring-blue-100 dark:focus-visible:ring-blue-900"
                 />
             </div>
         </div>
@@ -481,22 +481,22 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
         <div className="overflow-x-auto w-full min-h-[400px]">
           <table className="w-full text-left whitespace-nowrap">
             <thead>
-              <tr className="bg-[#FAFAFA]">
+              <tr className="bg-[#FAFAFA] dark:bg-slate-800/50">
                 <th className="px-6 py-4 w-10">
                   <input 
                     type="checkbox" 
-                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
+                    className="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
                     checked={users.length > 0 && selectedIds.length === users.length}
                     onChange={handleSelectAll}
                   />
                 </th>
-                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">USER</th>
-                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">STATUS</th>
-                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">JOIN DATE</th>
-                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">ACTIONS</th>
+                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">USER</th>
+                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">STATUS</th>
+                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">JOIN DATE</th>
+                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">ACTIONS</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-20 text-center">
@@ -514,11 +514,11 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
                 </tr>
               ) : (
                 users.map((user) => (
-                  <tr key={user._id} className={cn("hover:bg-slate-50/50 transition-colors", selectedIds.includes(user._id) && "bg-blue-50/50")}>
+                  <tr key={user._id} className={cn("hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors", selectedIds.includes(user._id) && "bg-blue-50/50 dark:bg-blue-900/20")}>
                     <td className="px-6 py-4">
                       <input 
                         type="checkbox" 
-                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
+                        className="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
                         checked={selectedIds.includes(user._id)}
                         onChange={() => handleSelectRow(user._id)}
                       />
@@ -529,16 +529,16 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
                           <img
                             src={getImageUrl(user.image) || user.image}
                             alt={user.name}
-                            className="h-9 w-9 rounded-full object-cover border border-slate-100"
+                            className="h-9 w-9 rounded-full object-cover border border-slate-100 dark:border-slate-700"
                           />
                         ) : (
-                          <div className="h-9 w-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold border border-blue-100">
+                          <div className="h-9 w-9 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm font-bold border border-blue-100 dark:border-blue-800/50">
                             {getInitials(user.name)}
                           </div>
                         )}
                         <div className="flex flex-col">
-                          <span className="text-[14px] font-bold text-slate-800">{user.name}</span>
-                          <span className="text-[13px] text-slate-400 font-medium">{user.email}</span>
+                          <span className="text-[14px] font-bold text-slate-800 dark:text-white">{user.name}</span>
+                          <span className="text-[13px] text-slate-400 dark:text-slate-500 font-medium">{user.email}</span>
                         </div>
                       </div>
                     </td>
@@ -546,9 +546,9 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
                       <span
                         className={cn(
                           "inline-flex items-center px-2.5 py-1 rounded-md text-[12px] font-bold uppercase tracking-wide",
-                          user.status.toLowerCase() === "active" && "bg-emerald-100 text-emerald-600",
-                          user.status.toLowerCase() === "pending" && "bg-yellow-100 text-yellow-600",
-                          user.status.toLowerCase() === "suspended" && "bg-red-100 text-red-500"
+                          user.status.toLowerCase() === "active" && "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400",
+                          user.status.toLowerCase() === "pending" && "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400",
+                          user.status.toLowerCase() === "suspended" && "bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400"
                         )}
                       >
                         {user.status}
@@ -592,15 +592,15 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
 
         {/* Pagination section */}
         {pagination && pagination.totalPage > 0 && (
-          <div className="px-6 py-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-[13px] text-slate-500 font-medium">
-              Showing <strong className="text-slate-700">{(pagination.page - 1) * pagination.limit + 1}</strong> to <strong className="text-slate-700">{Math.min(pagination.page * pagination.limit, pagination.total)}</strong> of <strong className="text-slate-700">{pagination.total}</strong> results
+          <div className="px-6 py-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 font-medium">
+              Showing <strong className="text-slate-700 dark:text-slate-300">{(pagination.page - 1) * pagination.limit + 1}</strong> to <strong className="text-slate-700 dark:text-slate-300">{Math.min(pagination.page * pagination.limit, pagination.total)}</strong> of <strong className="text-slate-700 dark:text-slate-300">{pagination.total}</strong> results
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto pb-2 sm:pb-0">
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 text-[13px] font-bold text-slate-500 border border-transparent rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors"
+                className="px-3 py-1.5 text-[13px] font-bold text-slate-500 dark:text-slate-400 border border-transparent rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
               >
                 Previous
               </button>
@@ -639,7 +639,7 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
 
       {/* View Dialog */}
       <Dialog open={isViewOpen} onOpenChange={setIsViewOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md dark:bg-[#1e293b] dark:text-white border-none">
           <DialogHeader>
             <DialogTitle>User Profile</DialogTitle>
           </DialogHeader>
@@ -658,33 +658,33 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
                   </div>
                 )}
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900">{selectedUser.name}</h3>
-                  <p className="text-sm text-slate-500">{selectedUser.email}</p>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">{selectedUser.name}</h3>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{selectedUser.email}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="grid grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-100 dark:border-slate-700">
                 <div>
-                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Role</p>
-                  <p className="font-semibold text-slate-800">{selectedUser.role}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-1">Role</p>
+                  <p className="font-semibold text-slate-800 dark:text-slate-200">{selectedUser.role}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Status</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-1">Status</p>
                   <span className={cn(
                       "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide",
-                      selectedUser.status.toLowerCase() === "active" && "bg-emerald-100 text-emerald-600",
-                      selectedUser.status.toLowerCase() === "pending" && "bg-yellow-100 text-yellow-600",
-                      selectedUser.status.toLowerCase() === "suspended" && "bg-red-100 text-red-500"
+                      selectedUser.status.toLowerCase() === "active" && "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400",
+                      selectedUser.status.toLowerCase() === "pending" && "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400",
+                      selectedUser.status.toLowerCase() === "suspended" && "bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400"
                     )}>
                       {selectedUser.status}
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">User ID</p>
-                  <p className="font-semibold text-slate-800 text-sm">{selectedUser._id}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-1">User ID</p>
+                  <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{selectedUser._id}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Joined Date</p>
-                  <p className="font-semibold text-slate-800 text-sm">{new Date(selectedUser.createdAt).toLocaleDateString()}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-1">Joined Date</p>
+                  <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{new Date(selectedUser.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
             </div>
@@ -692,7 +692,7 @@ export default function UsersTable({ role }: { role: "USER" | "CONSULTANT" }) {
           <DialogFooter>
             <button 
               onClick={() => setIsViewOpen(false)}
-              className="px-4 py-2 font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors w-full"
+              className="px-4 py-2 font-semibold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors w-full"
             >
               Close
             </button>

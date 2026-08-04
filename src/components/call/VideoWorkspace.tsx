@@ -17,6 +17,9 @@ interface VideoWorkspaceProps {
   hasRemoteUserJoined: boolean;
   connectionState?: string;
   remoteUsers?: Record<string, { video?: IRemoteVideoTrack, audio?: IRemoteAudioTrack }>;
+  isCallback?: boolean;
+  clientName?: string;
+  clientImage?: string | null;
 }
 
 export default function VideoWorkspace({
@@ -31,7 +34,10 @@ export default function VideoWorkspace({
   mediaError,
   hasRemoteUserJoined,
   connectionState = 'DISCONNECTED',
-  remoteUsers = {}
+  remoteUsers = {},
+  isCallback = false,
+  clientName = "Client",
+  clientImage = null
 }: VideoWorkspaceProps) {
   
   const localVideoRef = useCallback((node: HTMLDivElement | null) => {
@@ -131,12 +137,31 @@ export default function VideoWorkspace({
              Connecting...
            </div>
         ) : !hasRemoteUserJoined ? (
-           <div className="text-slate-400 font-medium flex flex-col items-center gap-3">
-             <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
-               <VideoOff className="w-8 h-8 text-slate-500" />
+           isCallback ? (
+             <div className="text-slate-200 font-medium flex flex-col items-center gap-6 z-40 bg-slate-900/90 absolute inset-0 justify-center backdrop-blur-sm animate-in fade-in duration-500">
+               <div className="relative">
+                 {clientImage ? (
+                   <img src={clientImage} alt={clientName} className="w-24 h-24 rounded-full border-4 border-slate-700 object-cover shadow-2xl" />
+                 ) : (
+                   <div className="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center border-4 border-slate-700 text-3xl font-bold text-slate-300 shadow-2xl">
+                     {clientName ? clientName.charAt(0).toUpperCase() : '?'}
+                   </div>
+                 )}
+                 <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-blue-500 border-2 border-slate-900 animate-pulse" />
+               </div>
+               <div className="text-center space-y-2">
+                 <h2 className="text-2xl font-bold text-white">{clientName}</h2>
+                 <p className="text-blue-400 text-sm tracking-widest font-semibold uppercase animate-pulse">Calling...</p>
+               </div>
              </div>
-             Waiting for others to join...
-           </div>
+           ) : (
+             <div className="text-slate-400 font-medium flex flex-col items-center gap-3">
+               <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
+                 <VideoOff className="w-8 h-8 text-slate-500" />
+               </div>
+               Waiting for others to join...
+             </div>
+           )
         ) : !remoteVideoTrack ? (
            <div className="text-slate-400 font-medium flex flex-col items-center gap-4 text-center max-w-sm animate-in fade-in zoom-in-95 duration-300">
              <div className="w-24 h-24 rounded-full bg-slate-800/80 border border-slate-700/65 flex items-center justify-center shadow-2xl relative">
